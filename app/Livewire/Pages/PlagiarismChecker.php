@@ -86,4 +86,3 @@ class PlagiarismChecker extends Component
         return view('livewire.pages.plagiarism-checker');
     }
 }
-
