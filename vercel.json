@@ -34,6 +34,7 @@
     "APP_ENV": "production",
     "APP_DEBUG": "false",
     "FORCE_HTTPS": "true",
+    "LARAVEL_STORAGE_PATH": "/tmp/storage",
     "APP_CONFIG_CACHE": "/tmp/config.php",
     "APP_EVENTS_CACHE": "/tmp/events.php",
     "APP_PACKAGES_CACHE": "/tmp/packages.php",
