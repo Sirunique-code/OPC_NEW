@@ -60,7 +60,15 @@ docker run -d -p 8080:80 \
 - Generate an `APP_KEY` locally with `php artisan key:generate --show`.
 - Set `FORCE_HTTPS=true` (or use an `https://` `APP_URL`) when terminating TLS behind a reverse proxy.
 
-### Option 2: Traditional Server (Nginx / Apache + PHP-FPM)
+### Option 2: Vercel (`vercel-php`)
+
+A `vercel.json`, `api/index.php`, and `.vercelignore` are included for serverless deployment on Vercel:
+
+1. Import the repository into Vercel (leave **Framework Preset** as `Other` / `null` — configured in `vercel.json`).
+2. Add `APP_KEY` in **Project Settings → Environment Variables** (generate one locally with `php artisan key:generate --show`).
+3. Deploy — `vercel.json` builds Vite assets (`npm run build`), serves `public/` static assets directly, routes PHP requests to `api/index.php` via `vercel-php`, and points caches/views/logs to `/tmp` and `stderr`.
+
+### Option 3: Traditional Server (Nginx / Apache + PHP-FPM)
 
 1. Point your web server's document root to the `public/` directory.
 2. Configure `.env` with `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://your-domain.com`, a generated `APP_KEY`, and your database credentials.

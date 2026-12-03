@@ -1,0 +1,11 @@
+/vendor
+/node_modules
+.env
+.env.*
+!.env.example
+.git
+database/*.sqlite
+database/*.sqlite-journal
+storage/logs/*.log
+.phpunit.cache
+.phpunit.result.cache
