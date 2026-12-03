@@ -14,12 +14,12 @@
 
       <!-- Developer Image -->
       <div class="col-lg-5" data-aos="fade-right" data-aos-delay="100">
-        <img src="/assets/img/about.png" class="img-fluid " alt="Sarah Mitchell">
+        <img src="{{ asset('assets/img/about.png') }}" class="img-fluid" alt="Officer Cadet Idris Saad">
       </div>
 
       <!-- Personal Story -->
       <div class="col-lg-7" data-aos="fade-left" data-aos-delay="200">
-        <h3>I'm NDA/13799 - Oficer Cadet IDRIS SAAD - </h3>
+        <h3>I'm NDA/13799 - Officer Cadet IDRIS SAAD</h3>
         <p>A final-year Computer Science cadet at Nigeria Defence Academy. This plagiarism checker is my capstone project — built with the goal of helping students avoid accidental plagiarism and submit original work with confidence.</p>
 
         <h4>Mission</h4>
@@ -57,31 +57,11 @@
       <div class="col-md-6 col-lg-3 d-flex align-items-stretch">
         <div class="icon-box text-center p-4 bg-light rounded shadow-sm">
           <h4 class="mb-3">Built with Modern Tech</h4>
-          <p>Created using Node.js, MongoDB, JavaScript, and modern web standards.</p>
+          <p>Created using Laravel, PHP, Bootstrap, JavaScript, and modern web standards.</p>
         </div>
       </div>
     </div>
-
-    <!-- Meet the Developer -->
-    {{-- <div class="row mt-5 text-center">
-      <div class="col-12">
-        <h3 class="section-title">Meet the Developer</h3>
-        <p>Built by a passionate student with a vision for better academic tools</p>
-      </div>
-      <div class="col-lg-12 d-flex justify-content-center mt-4">
-        <div class="member text-center">
-          {{-- <div class="pic mb-3">
-            <img src="/assets/img/team_1.jpg" class="img-fluid rounded-circle" alt="Sarah Mitchell">
-          </div> 
-          <div class="member-info">
-            <h4> CDT IDRIS SAAD - NDA/13799</h4>
-            <span>Final Year CS Student | Project Creator</span>
-          </div>
-        </div>
-      </div>
-    </div> --}}
 
   </div>
 </section>
-    </div>
 </x-guest-layout>

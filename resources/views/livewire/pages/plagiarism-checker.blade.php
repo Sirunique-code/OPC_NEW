@@ -2,10 +2,19 @@
     <form wire:submit.prevent="checkPlagiarism">
         <div class="form-group">
             <label for="text">Enter Text to Check</label>
-            <textarea wire:model.defer="text" class="form-control" rows="6" placeholder="Paste your content here..."></textarea>
+            <textarea id="text" wire:model.defer="text" class="form-control" rows="6" placeholder="Paste your content here..."></textarea>
+            @error('text')
+                <div class="text-danger small mt-1">{{ $message }}</div>
+            @enderror
         </div>
         <button type="submit" class="btn btn-primary mt-2">Check Plagiarism</button>
     </form>
+
+    @if ($errorMessage)
+        <div class="alert alert-warning mt-3" role="alert">
+            {{ $errorMessage }}
+        </div>
+    @endif
 
     @if ($results)
         <hr>

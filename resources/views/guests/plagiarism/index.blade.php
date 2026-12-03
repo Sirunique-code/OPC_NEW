@@ -31,7 +31,7 @@
                                         <i class="fas fa-upload"></i>
                                     </label>
                                     <input type="file" id="file1" class="file-input-hidden"
-                                        accept=".txt,.pdf,.doc,.docx">
+                                        accept=".txt,.pdf,.docx">
                                     <p id="file1-placeholder" class="file-input-placeholder ms-2 mt-1 mb-0">No file
                                         chosen</p>
                                 </div>
@@ -52,16 +52,18 @@
                                         <i class="fas fa-upload"></i>
                                     </label>
                                     <input type="file" id="file2" class="file-input-hidden"
-                                        accept=".txt,.pdf,.doc,.docx">
+                                        accept=".txt,.pdf,.docx">
                                     <p id="file2-placeholder" class="file-input-placeholder ms-2 mt-1 mb-0">No file
                                         chosen</p>
                                 </div>
                             </div>
                         </div>
 
+                        <div id="formAlert" class="alert alert-danger d-none mt-3" role="alert"></div>
+
                         <!-- Submit Button -->
                         <div class="d-flex align-items-center gap-3 mt-3">
-                            <button type="submit" class="submit-button-custom btn btn-primary">
+                            <button type="submit" id="submitButton" class="submit-button-custom btn btn-primary">
                                 Check Plagiarism
                             </button>
                             <!-- Reset Icon -->
@@ -75,9 +77,15 @@
                     <!-- Results Area -->
                     <div id="result" class="result-box-custom mt-5" style="display: none;">
                         <h5>Results:</h5>
-                        <p><strong>Similarity Percentage:</strong> <span id="similarityPercentage"
+                        <p class="mb-2"><strong>Similarity Percentage:</strong> <span id="similarityPercentage"
                                 class="similarity-percentage-custom">0%</span></p>
-                        <p><strong>Detailed Comparison:</strong></p>
+                        <p id="wordStats" class="small text-muted mb-3"></p>
+                        <p class="mb-1"><strong>Detailed Comparison:</strong></p>
+                        <div class="small mb-2 text-muted">
+                            <span class="me-3">Normal: Matched</span>
+                            <span class="text-danger fw-bold me-3">Red: First content only</span>
+                            <span class="text-success fw-bold">Green: Second content only</span>
+                        </div>
                         <div id="comparisonResult" class="comparison-result-custom">
                             No result yet. Please submit two contents above.
                         </div>
@@ -91,7 +99,7 @@
                             Let's get started.
                         </h5>
                         <ol class="ps-4">
-                            <li>Add your text or upload a file (TXT, PDF, DOC).</li>
+                            <li>Add your text or upload a file (TXT, PDF, DOCX).</li>
                             <li>Click the "Check Plagiarism" button.</li>
                             <li>Review the results for similarity percentage and highlighted differences.</li>
                         </ol>
@@ -104,144 +112,221 @@
         </div>
     </section>
 
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js "></script>
+@push('scripts')
+    <script src="https://unpkg.com/mammoth@1.4.13/build/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"></script>
     <script>
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.worker.min.js';
+        }
+
         document.addEventListener("DOMContentLoaded", function() {
+            const form = document.getElementById('plagiarismForm');
+            const submitButton = document.getElementById('submitButton');
+            const formAlert = document.getElementById('formAlert');
+            const resultBox = document.getElementById('result');
+            const comparisonContainer = document.getElementById('comparisonResult');
+            const similarityElement = document.getElementById('similarityPercentage');
+            const wordStatsElement = document.getElementById('wordStats');
 
+            function showError(message) {
+                formAlert.textContent = message;
+                formAlert.classList.remove('d-none');
+            }
 
-            // Form Submission
-            document.getElementById('plagiarismForm').addEventListener('submit', async function(e) {
+            function clearError() {
+                formAlert.textContent = '';
+                formAlert.classList.add('d-none');
+            }
+
+            form.addEventListener('submit', async function(e) {
                 e.preventDefault();
+                clearError();
 
                 const text1 = document.getElementById('text1').value.trim();
                 const text2 = document.getElementById('text2').value.trim();
                 const file1 = document.getElementById('file1').files[0];
                 const file2 = document.getElementById('file2').files[0];
 
-                let content1 = text1 || (file1 ? await readFile(file1) : '');
-                let content2 = text2 || (file2 ? await readFile(file2) : '');
+                submitButton.disabled = true;
+                const originalBtnText = submitButton.textContent;
+                submitButton.textContent = 'Analyzing...';
 
-                if (!content1 || !content2) {
-                    alert("Please enter or upload both contents.");
-                    return;
+                try {
+                    const content1 = text1 || (file1 ? await readFile(file1) : '');
+                    const content2 = text2 || (file2 ? await readFile(file2) : '');
+
+                    if (!content1.trim() || !content2.trim()) {
+                        showError("Please enter text or upload a valid file for both contents.");
+                        return;
+                    }
+
+                    const similarity = calculateSimilarity(content1, content2);
+                    const percentage = Math.round(similarity * 100);
+
+                    similarityElement.textContent = percentage + '%';
+                    similarityElement.style.color = percentage > 50 ? '#dc3545' : '#28a745';
+
+                    const words1 = tokenizeWords(content1);
+                    const words2 = tokenizeWords(content2);
+                    wordStatsElement.textContent = `First content: ${words1.length} words | Second content: ${words2.length} words`;
+
+                    renderDiff(words1, words2, comparisonContainer);
+                    resultBox.style.display = 'block';
+                } catch (err) {
+                    showError(err.message || 'Unable to process one of the selected files.');
+                } finally {
+                    submitButton.disabled = false;
+                    submitButton.textContent = originalBtnText;
                 }
-
-                // Display extracted content (for testing)
-                console.log("Content 1:", content1);
-                console.log("Content 2:", content2);
-
-                // Simulate similarity check
-                const similarity = calculateSimilarity(content1, content2);
-                const percentage = Math.round(similarity * 100);
-
-                const similarityElement = document.getElementById('similarityPercentage');
-                similarityElement.textContent = percentage + '%';
-                similarityElement.style.color = percentage > 50 ? '#dc3545' : '#28a745';
-
-                document.getElementById('comparisonResult').innerHTML = highlightDifferences(content1,
-                    content2);
-                document.getElementById('result').style.display = 'block';
             });
 
-            // Read different file types
             async function readFile(file) {
-                return new Promise((resolve, reject) => {
-                    const reader = new FileReader();
+                const fileName = file.name.toLowerCase();
 
-                    reader.onload = async function(e) {
-                        const result = e.target.result;
+                if (fileName.endsWith('.doc')) {
+                    throw new Error("Legacy .doc files are not supported in browser. Please convert to .docx, .pdf, or .txt.");
+                }
 
-                        if (file.type === 'application/pdf') {
-                            const pdfText = await extractTextFromPDF(result);
-                            resolve(pdfText);
+                const arrayBuffer = await file.arrayBuffer();
 
-                        } else if (file.name.endsWith('.docx')) {
-                            try {
-                                const docxResult = await mammoth.convertToText({
-                                    arrayBuffer: result
-                                });
-                                resolve(docxResult.value);
+                if (file.type === 'application/pdf' || fileName.endsWith('.pdf')) {
+                    return extractTextFromPDF(arrayBuffer);
+                }
 
-                            } catch (err) {
-                                console.error("DOCX Error:", err);
-                                resolve('');
-                            }
-
-                        } else if (file.type === 'application/msword') {
-                            alert(".doc format is not supported yet.");
-                            resolve('');
-
-                        } else {
-                            // For .txt and other plain text files
-                            resolve(result); // This should now be correct
-                        }
-                    };
-
-                    reader.onerror = () => reject(reader.error);
-
-                    // Choose the correct read method
-                    if (file.type === 'text/plain' || file.name.endsWith('.txt')) {
-                        reader.readAsText(file); // 👈 Read as text for .txt
-                    } else {
-                        reader.readAsArrayBuffer(file);
+                if (fileName.endsWith('.docx')) {
+                    if (typeof mammoth === 'undefined') {
+                        throw new Error("DOCX parser failed to load. Please refresh the page or paste the text directly.");
                     }
-                });
-            }
-            async function extractTextFromPDF(data) {
-    const typedArray = new Uint8Array(data); // 👈 Fix is here
-    const pdf = await pdfjsLib.getDocument({ data: typedArray }).promise;
-    let fullText = '';
-    for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const textContent = await page.getTextContent();
-        const strings = textContent.items.map(item => item.str).join(' ');
-        fullText += strings + ' ';
-    }
-    return fullText.trim();
-}
+                    const docxResult = await mammoth.convertToText({ arrayBuffer });
+                    return (docxResult.value || '').trim();
+                }
 
-            // Similarity calculator
+                if (file.type === 'text/plain' || fileName.endsWith('.txt')) {
+                    return new TextDecoder('utf-8').decode(arrayBuffer).trim();
+                }
+
+                throw new Error(`Unsupported file format (${file.name}). Please upload a TXT, PDF, or DOCX file.`);
+            }
+
+            async function extractTextFromPDF(data) {
+                if (typeof pdfjsLib === 'undefined') {
+                    throw new Error("PDF parser failed to load. Please refresh the page or paste the text directly.");
+                }
+
+                const typedArray = new Uint8Array(data);
+                const pdf = await pdfjsLib.getDocument({ data: typedArray }).promise;
+                const pages = [];
+
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const textContent = await page.getTextContent();
+                    pages.push(textContent.items.map(item => item.str).join(' '));
+                }
+
+                return pages.join(' ').trim();
+            }
+
+            function tokenizeWords(str) {
+                return str.trim().split(/\s+/).filter(Boolean);
+            }
+
+            function normalizeWord(word) {
+                return word.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+            }
+
             function calculateSimilarity(str1, str2) {
-                const set1 = new Set(str1.toLowerCase().split(/\s+/));
-                const set2 = new Set(str2.toLowerCase().split(/\s+/));
-                const intersection = [...set1].filter(x => set2.has(x)).length;
-                const union = [...new Set([...set1, ...set2])].length;
+                const set1 = new Set(tokenizeWords(str1).map(normalizeWord).filter(Boolean));
+                const set2 = new Set(tokenizeWords(str2).map(normalizeWord).filter(Boolean));
+                if (set1.size === 0 || set2.size === 0) {
+                    return 0;
+                }
+
+                let intersection = 0;
+                for (const token of set1) {
+                    if (set2.has(token)) {
+                        intersection++;
+                    }
+                }
+                const union = new Set([...set1, ...set2]).size;
                 return union === 0 ? 0 : intersection / union;
             }
 
-            // Highlight differences
-            function highlightDifferences(a, b) {
-                const wordsA = a.split(' ');
-                const wordsB = b.split(' ');
-                let output = '';
-                let minLength = Math.min(wordsA.length, wordsB.length);
+            function appendToken(fragment, text, className = '') {
+                const span = document.createElement('span');
+                if (className) {
+                    span.className = className;
+                }
+                span.textContent = text;
+                fragment.appendChild(span);
+                fragment.appendChild(document.createTextNode(' '));
+            }
 
-                for (let i = 0; i < minLength; i++) {
-                    if (wordsA[i] === wordsB[i]) {
-                        output += `<span>${wordsA[i]}</span> `;
-                    } else {
-                        output +=
-                            `<span class="text-danger fw-bold">${wordsA[i]}</span>/<span class="text-success fw-bold">${wordsB[i]}</span> `;
+            function renderDiff(wordsA, wordsB, container) {
+                container.textContent = '';
+                const fragment = document.createDocumentFragment();
+
+                // Use LCS word diff for typical essays/documents, with bounded fallback for very large inputs
+                if (wordsA.length * wordsB.length <= 250000) {
+                    const n = wordsA.length;
+                    const m = wordsB.length;
+                    const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+
+                    for (let i = n - 1; i >= 0; i--) {
+                        const normA = normalizeWord(wordsA[i]);
+                        for (let j = m - 1; j >= 0; j--) {
+                            if (normA === normalizeWord(wordsB[j])) {
+                                dp[i][j] = dp[i + 1][j + 1] + 1;
+                            } else {
+                                dp[i][j] = dp[i + 1][j] >= dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1];
+                            }
+                        }
+                    }
+
+                    let i = 0;
+                    let j = 0;
+                    while (i < n && j < m) {
+                        if (normalizeWord(wordsA[i]) === normalizeWord(wordsB[j])) {
+                            appendToken(fragment, wordsA[i]);
+                            i++;
+                            j++;
+                        } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+                            appendToken(fragment, wordsA[i], 'text-danger fw-bold');
+                            i++;
+                        } else {
+                            appendToken(fragment, wordsB[j], 'text-success fw-bold');
+                            j++;
+                        }
+                    }
+
+                    while (i < n) {
+                        appendToken(fragment, wordsA[i++], 'text-danger fw-bold');
+                    }
+                    while (j < m) {
+                        appendToken(fragment, wordsB[j++], 'text-success fw-bold');
+                    }
+                } else {
+                    const setB = new Set(wordsB.map(normalizeWord));
+                    const setA = new Set(wordsA.map(normalizeWord));
+                    for (const word of wordsA) {
+                        appendToken(fragment, word, setB.has(normalizeWord(word)) ? '' : 'text-danger fw-bold');
+                    }
+                    for (const word of wordsB) {
+                        if (!setA.has(normalizeWord(word))) {
+                            appendToken(fragment, word, 'text-success fw-bold');
+                        }
                     }
                 }
 
-                for (let i = minLength; i < wordsA.length; i++) {
-                    output += `<span class="text-danger fw-bold">${wordsA[i]}*</span> `;
-                }
-                for (let i = minLength; i < wordsB.length; i++) {
-                    output += `<span class="text-success fw-bold">${wordsB[i]}*</span> `;
-                }
-
-                return output;
+                container.appendChild(fragment);
             }
 
-            // Handle file selection display
             function handleFileInput(inputId, placeholderId) {
                 const input = document.getElementById(inputId);
                 const placeholder = document.getElementById(placeholderId);
 
                 input.addEventListener('change', function() {
+                    clearError();
                     if (this.files && this.files.length > 0) {
                         placeholder.textContent = this.files[0].name;
                     } else {
@@ -253,18 +338,18 @@
             handleFileInput('file1', 'file1-placeholder');
             handleFileInput('file2', 'file2-placeholder');
 
-            // Reset form
             document.getElementById('resetButton').addEventListener('click', function() {
+                clearError();
                 document.getElementById('text1').value = '';
                 document.getElementById('text2').value = '';
                 document.getElementById('file1').value = '';
                 document.getElementById('file2').value = '';
-                document.getElementById('result').style.display = 'none';
+                resultBox.style.display = 'none';
+                comparisonContainer.textContent = '';
                 document.getElementById('file1-placeholder').textContent = 'No file chosen';
                 document.getElementById('file2-placeholder').textContent = 'No file chosen';
             });
         });
     </script>
-
-
+@endpush
 </x-guest-layout>

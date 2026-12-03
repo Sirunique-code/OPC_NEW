@@ -13,7 +13,7 @@
             </div>
           </div>
           <div class="col-lg-6 order-1 order-lg-2 hero-img" data-aos="zoom-out" data-aos-delay="100">
-            <img src="assets/img/hero-img.png" class="img-fluid animated" alt="">
+            <img src="{{ asset('assets/img/hero-img.png') }}" class="img-fluid animated" alt="Plagiarism detection illustration">
           </div>
         </div>
       </div>
@@ -32,24 +32,24 @@
           <div class="col-lg-4 d-flex" data-aos="fade-up" data-aos-delay="100">
             <div class="service-item position-relative">
               <div class="icon"><i class="bi bi-activity icon"></i></div>
-              <h4><a href="" class="stretched-link">Fast & Accurate Results</a></h4>
-              <p>Get detailed reports in seconds with high accuracy.</p>
+              <h4><a href="{{ route('check-plagiarism') }}" class="stretched-link">Fast & Accurate Results</a></h4>
+              <p>Get detailed similarity reports in seconds with highlighted word-level differences.</p>
             </div>
           </div><!-- End Service Item -->
 
           <div class="col-lg-4 d-flex" data-aos="fade-up" data-aos-delay="200">
             <div class="service-item position-relative">
               <div class="icon"><i class="bi bi-bounding-box-circles icon"></i></div>
-              <h4><a href="" class="stretched-link">User-Friendly Interface</a></h4>
+              <h4><a href="{{ route('check-plagiarism') }}" class="stretched-link">User-Friendly Interface</a></h4>
               <p>Simple and intuitive design – no technical skills needed.</p>
             </div>
           </div><!-- End Service Item -->
 
           <div class="col-lg-4 d-flex" data-aos="fade-up" data-aos-delay="300">
             <div class="service-item position-relative">
-              <div class="icon"><i class="bi bi-calendar4-week icon"></i></div>
-              <h4><a href="" class="stretched-link">User-Friendly Interface</a></h4>
-              <p>Simple and intuitive design – no technical skills needed.</p>
+              <div class="icon"><i class="bi bi-file-earmark-text icon"></i></div>
+              <h4><a href="{{ route('check-plagiarism') }}" class="stretched-link">Multi-Format Support</a></h4>
+              <p>Paste text directly or upload TXT, PDF, and DOCX files for instant comparison.</p>
             </div>
           </div><!-- End Service Item -->
 
@@ -80,11 +80,10 @@
               <div class="icon">
                 <i class="bi bi-activity"></i>
               </div>
-              <a href="service-details.html" class="stretched-link">
+              <a href="{{ route('check-plagiarism') }}" class="stretched-link">
                 <h3>Students</h3>
               </a>
-              <p>Our plagiarism checker is trusted by students, educators, writers, and professionals
-                                worldwide to ensure originality and integrity in every piece of content.</p>
+              <p>Verify assignments, term papers, and project reports before submission to prevent accidental plagiarism and strengthen academic integrity.</p>
             </div>
           </div><!-- End Service Item -->
 
@@ -93,7 +92,7 @@
               <div class="icon">
                 <i class="bi bi-broadcast"></i>
               </div>
-              <a href="service-details.html" class="stretched-link">
+              <a href="{{ route('check-plagiarism') }}" class="stretched-link">
                 <h3>Writers & Professionals</h3>
               </a>
               <p>Ensure your essays, research papers, and assignments are 100% original before
@@ -106,7 +105,7 @@
               <div class="icon">
                 <i class="bi bi-easel"></i>
               </div>
-              <a href="service-details.html" class="stretched-link">
+              <a href="{{ route('check-plagiarism') }}" class="stretched-link">
                 <h3>Content Creators</h3>
               </a>
               <p>Copywriters, and business professionals use our tool to verify content
